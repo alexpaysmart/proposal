@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySmart Proposal Generator</title>
+  <style>
+    :root{
+      --navy:#081a33;
+      --blue:#1355c5;
+      --blue-2:#2e74ed;
+      --green:#43a829;
+      --cream:#f7f5f0;
+      --white:#ffffff;
+      --text:#142033;
+      --muted:#6f7885;
+      --line:#ddd8cf;
+      --soft-blue:#eef5ff;
+      --soft-green:#eef8eb;
+      --shadow:0 14px 40px rgba(8,26,51,.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--cream);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+
+    .site-header{
+      position:sticky;
+      top:0;
+      z-index:30;
+      background:rgba(247,245,240,.94);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(221,216,207,.9);
+    }
+
+    .header-inner{
+      max-width:1180px;
+      margin:0 auto;
+      padding:16px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .brand-mark{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      color:white;
+      font-weight:900;
+      font-size:24px;
+      background:linear-gradient(135deg,var(--blue),var(--green));
+      box-shadow:0 8px 18px rgba(19,85,197,.22);
+    }
+
+    .brand-name{
+      font-weight:800;
+      font-size:25px;
+      letter-spacing:-.8px;
+      line-height:1;
+    }
+
+    .brand-name span{color:var(--blue)}
+    .brand-name b{color:var(--green)}
+
+    .brand-sub{
+      margin-top:4px;
+      font-size:10px;
+      letter-spacing:1.4px;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+
+    .header-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+    .btn{
+      border:1px solid transparent;
+      border-radius:11px;
+      padding:11px 16px;
+      font-weight:700;
+      font-size:14px;
+      transition:.16s ease;
+    }
+
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{
+      color:white;
+      background:var(--navy);
+      box-shadow:0 8px 18px rgba(8,26,51,.16);
+    }
+    .btn.secondary{
+      color:var(--navy);
+      background:white;
+      border-color:var(--line);
+    }
+
+    .app{
+      max-width:1180px;
+      margin:0 auto;
+      padding:28px 22px 70px;
+    }
+
+    .progress{
+      display:grid;
+      grid-template-columns:auto 1fr auto 1fr auto;
+      align-items:start;
+      gap:12px;
+      margin:8px 0 30px;
+    }
+
+    .progress-line{
+      height:2px;
+      background:#d8d4cc;
+      margin-top:18px;
+    }
+
+    .progress-step{
+      min-width:110px;
+      text-align:center;
+      color:#a09a91;
+    }
+
+    .progress-step .dot{
+      width:38px;
+      height:38px;
+      margin:0 auto 7px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:white;
+      border:2px solid #d8d4cc;
+      font-weight:800;
+    }
+
+    .progress-step b{display:block;font-size:12px}
+    .progress-step small{font-size:10px}
+    .progress-step.active{color:var(--blue)}
+    .progress-step.active .dot{border-color:var(--blue);color:var(--blue)}
+    .progress-step.complete{color:var(--navy)}
+    .progress-step.complete .dot{background:var(--navy);border-color:var(--navy);color:white}
+
+    .view{display:none}
+    .view.active{display:block}
+
+    .page-intro{
+      display:flex;
+      justify-content:space-between;
+      gap:30px;
+      align-items:flex-end;
+      margin-bottom:24px;
+    }
+
+    .eyebrow{
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:1.5px;
+      color:#9b8a78;
+      text-transform:uppercase;
+    }
+
+    h1{
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:46px;
+      line-height:1.04;
+      letter-spacing:-1.4px;
+      margin:9px 0 10px;
+    }
+
+    .lead{
+      margin:0;
+      max-width:760px;
+      color:#665e56;
+      line-height:1.6;
+      font-size:16px;
+    }
+
+    .step-badge{
+      min-width:175px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      box-shadow:var(--shadow);
+    }
+
+    .step-badge strong{
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:30px;
+      color:var(--blue);
+    }
+
+    .step-badge span{font-weight:700;font-size:12px}
+    .step-badge small{display:block;color:var(--muted);margin-top:2px}
+
+    .card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:0 6px 20px rgba(8,26,51,.035);
+      margin-bottom:18px;
+    }
+
+    .card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:20px;
+    }
+
+    .card-head h2{
+      margin:0 0 5px;
+      font-size:14px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+
+    .card-head p{
+      margin:0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+    }
+
+    .form-grid.three{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+    }
+
+    .field>span{
+      font-size:12px;
+      font-weight:700;
+      color:#465264;
+    }
+
+    .field em{font-style:normal;color:#d24848}
+
+    input,select{
+      width:100%;
+      height:45px;
+      padding:0 13px;
+      border:1px solid #d6d0c7;
+      border-radius:10px;
+      background:#fcfbf9;
+      color:var(--text);
+      outline:none;
+    }
+
+    input:focus,select:focus{
+      border-color:var(--blue);
+      background:white;
+      box-shadow:0 0 0 3px rgba(19,85,197,.1);
+    }
+
+    .field small{font-size:10px;color:var(--muted)}
+
+    .industry-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .industry{
+      min-height:104px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      background:white;
+      padding:15px;
+      text-align:left;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      transition:.16s ease;
+    }
+
+    .industry:hover{
+      transform:translateY(-2px);
+      border-color:#a9bfe6;
+      box-shadow:0 10px 22px rgba(19,85,197,.08);
+    }
+
+    .industry.active{
+      border-color:var(--blue);
+      background:var(--soft-blue);
+      box-shadow:inset 0 0 0 1px var(--blue);
+    }
+
+    .industry .icon{font-size:25px}
+    .industry b{font-size:13px}
+    .industry small{font-size:10px;color:var(--muted)}
+
+    .question-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+
+    .question{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:20px;
+    }
+
+    .question.full{grid-column:1/-1}
+    .question h3{font-size:14px;margin:0 0 5px}
+    .question p{margin:0 0 14px;color:var(--muted);font-size:11px}
+
+    .choice-row{display:flex;gap:8px;flex-wrap:wrap}
+
+    .choice-row button{
+      border:1px solid var(--line);
+      background:white;
+      border-radius:999px;
+      padding:9px 13px;
+      color:#455264;
+      font-size:12px;
+    }
+
+    .choice-row button.active{
+      color:var(--blue);
+      border-color:#91b3eb;
+      background:#eff5ff;
+      font-weight:700;
+    }
+
+    .page-actions{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:24px;
+    }
+
+    .table-wrap{
+      overflow-x:auto;
+      border:1px solid var(--line);
+      border-radius:14px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+    }
+
+    th{
+      background:#f8f7f4;
+      color:#6e716f;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      padding:12px 10px;
+      border-bottom:1px solid var(--line);
+      text-align:right;
+    }
+
+    th:first-child,td:first-child{text-align:left}
+
+    td{
+      padding:10px;
+      border-bottom:1px solid #ece8e1;
+      text-align:right;
+      font-size:12px;
+    }
+
+    tbody tr:last-child td{border-bottom:none}
+    td:first-child{font-weight:700}
+
+    td input{
+      min-width:100px;
+      height:38px;
+      text-align:right;
+      background:white;
+    }
+
+    .fixed-fees{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .fee-box{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:13px;
+      background:#faf9f7;
+    }
+
+    .fee-box span{
+      display:block;
+      font-size:10px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      margin-bottom:8px;
+    }
+
+    .money{
+      display:flex;
+      align-items:center;
+      border:1px solid #d6d0c7;
+      border-radius:10px;
+      overflow:hidden;
+      background:white;
+    }
+
+    .money b{padding-left:11px;color:#7b7d7a}
+    .money input{border:0;background:white;box-shadow:none;text-align:right}
+
+    .total-box{
+      color:white;
+      background:var(--navy);
+      border-color:var(--navy);
+    }
+
+    .total-box span{color:rgba(255,255,255,.65)}
+    .total-box strong{font-size:25px}
+
+    .model-toggle{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border:1px solid #d3cdc4;
+      border-radius:12px;
+      overflow:hidden;
+      margin-bottom:22px;
+    }
+
+    .model-toggle button{
+      border:0;
+      background:#faf9f7;
+      padding:15px;
+      font-weight:700;
+      color:#514b45;
+    }
+
+    .model-toggle button.active{
+      background:var(--navy);
+      color:white;
+    }
+
+    .pricing-panel{display:none}
+    .pricing-panel.active{display:block}
+
+    .callout{
+      margin-top:18px;
+      border-radius:12px;
+      padding:14px 16px;
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    .callout.blue{
+      color:#17489b;
+      background:var(--soft-blue);
+      border:1px solid #bfd4fb;
+    }
+
+    .callout.green{
+      color:#2d7c1e;
+      background:var(--soft-green);
+      border:1px solid #c8e5c1;
+    }
+
+    .proposal-toolbar{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .proposal-sheet{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      padding:38px;
+    }
+
+    .proposal-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:24px;
+      padding-bottom:22px;
+      border-bottom:2px solid var(--navy);
+    }
+
+    .proposal-meta{
+      text-align:right;
+      display:grid;
+      gap:3px;
+    }
+
+    .proposal-meta span{
+      font-size:10px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.8px;
+    }
+
+    .proposal-meta strong{font-size:20px}
+    .proposal-meta small{color:var(--muted)}
+
+    .proposal-title{
+      padding:28px 0 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:20px;
+    }
+
+    .proposal-title h2{
+      margin:7px 0 5px;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:40px;
+      letter-spacing:-1px;
+    }
+
+    .proposal-title p{margin:0;color:var(--muted);font-size:12px}
+    .annual-hero{text-align:right}
+    .annual-hero span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
+    .annual-hero strong{font-size:34px;color:var(--green)}
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+      margin-bottom:20px;
+    }
+
+    .metric{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#faf9f7;
+      padding:16px;
+    }
+
+    .metric span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .metric strong{display:block;font-size:24px;margin-top:8px}
+    .metric.good{background:var(--soft-green);border-color:#c8e5c1}
+    .metric.good strong{color:#2f8c20}
+
+    .proposal-section{
+      border:1px solid var(--line);
+      border-radius:15px;
+      padding:20px;
+      margin-bottom:16px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:15px;
+    }
+
+    .section-title span{
+      width:28px;height:28px;border-radius:8px;
+      display:grid;place-items:center;
+      background:var(--soft-blue);
+      color:var(--blue);
+      font-weight:800;font-size:10px;
+    }
+
+    .section-title h3{margin:0;font-size:15px}
+
+    .comparison-table{min-width:760px}
+    .comparison-table tfoot th{background:#edf3fb;color:#27415f}
+
+    .proposal-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+
+    .details-list{display:grid;gap:10px}
+    .details-row{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      padding-bottom:10px;
+      border-bottom:1px solid #eeeae3;
+      font-size:12px;
+    }
+    .details-row:last-child{border-bottom:none}
+    .details-row span{color:var(--muted)}
+
+    .recommendation{
+      color:white;
+      background:linear-gradient(135deg,#0b2d59,#164d95);
+      border:none;
+    }
+
+    .recommendation .label{
+      font-size:10px;
+      letter-spacing:1px;
+      color:rgba(255,255,255,.65);
+    }
+
+    .recommendation h3{
+      font-size:28px;
+      margin:14px 0 8px;
+    }
+
+    .recommendation p{
+      color:rgba(255,255,255,.78);
+      line-height:1.6;
+      font-size:12px;
+    }
+
+    .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+    .tags span{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      padding:6px 9px;
+      font-size:10px;
+    }
+
+    .explanation{
+      color:#586376;
+      line-height:1.7;
+      font-size:12px;
+      margin:0;
+    }
+
+    .notes{
+      margin-top:14px;
+      padding:12px 14px;
+      border-left:4px solid var(--green);
+      background:#f7fbf6;
+      font-size:12px;
+    }
+
+    .disclaimer{
+      margin-top:16px;
+      color:#8a8d8a;
+      font-size:9px;
+      line-height:1.5;
+    }
+
+    .toast{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background:var(--navy);
+      color:white;
+      padding:12px 15px;
+      border-radius:10px;
+      font-size:12px;
+      box-shadow:0 12px 28px rgba(0,0,0,.18);
+      opacity:0;
+      transform:translateY(8px);
+      pointer-events:none;
+      transition:.2s;
+      z-index:100;
+    }
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media(max-width:900px){
+      .industry-grid{grid-template-columns:repeat(2,1fr)}
+      .form-grid.three{grid-template-columns:repeat(2,1fr)}
+      .fixed-fees{grid-template-columns:repeat(2,1fr)}
+      .metrics{grid-template-columns:repeat(2,1fr)}
+      .proposal-grid{grid-template-columns:1fr}
+    }
+
+    @media(max-width:650px){
+      .header-inner{align-items:flex-start}
+      .brand-sub{display:none}
+      .app{padding:20px 12px 50px}
+      .progress-step{min-width:72px}
+      .page-intro{display:block}
+      .step-badge{display:none}
+      h1{font-size:36px}
+      .form-grid,.form-grid.three,.question-grid{grid-template-columns:1fr}
+      .question.full{grid-column:auto}
+      .industry-grid{grid-template-columns:1fr 1fr}
+      .fixed-fees,.metrics,.model-toggle{grid-template-columns:1fr}
+      .proposal-sheet{padding:20px}
+      .proposal-header,.proposal-title{flex-direction:column;align-items:flex-start}
+      .proposal-meta,.annual-hero{text-align:left}
+      .proposal-toolbar{flex-direction:column}
+      .proposal-toolbar>div{display:grid;gap:8px}
+    }
+
+    @media print{
+      body{background:white}
+      .site-header,.progress,.proposal-toolbar,.toast{display:none!important}
+      .app{max-width:none;padding:0}
+      .view{display:none!important}
+      #view3{display:block!important}
+      .proposal-sheet{border:none;box-shadow:none;border-radius:0;padding:0}
+      .proposal-section,.metric{break-inside:avoid}
+      @page{size:letter;margin:.45in}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">✓</div>
+        <div>
+          <div class="brand-name"><span>Pay</span><b>Smart</b></div>
+          <div class="brand-sub">Merchant Services Solutions</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn secondary" id="saveBtn">Save draft</button>
+        <button class="btn secondary" id="loadBtn">Load saved</button>
+        <button class="btn secondary" id="resetBtn">New proposal</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="progress">
+      <div class="progress-step active" data-progress="1">
+        <div class="dot">1</div><b>Merchant</b><small>Business profile</small>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-progress="2">
+        <div class="dot">2</div><b>Pricing</b><small>Statement & offer</small>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-progress="3">
+        <div class="dot">3</div><b>Proposal</b><small>Customer presentation</small>
+      </div>
+    </div>
+
+    <section class="view active" id="view1">
+      <div class="page-intro">
+        <div>
+          <div class="eyebrow">Step 1 of 3</div>
+          <h1>Tell us about the merchant</h1>
+          <p class="lead">Enter the customer information and answer a few quick questions so the system can recommend the right PaySmart solution.</p>
+        </div>
+        <div class="step-badge">
+          <strong>01</strong>
+          <div><span>Business details</span><small>About 2 minutes</small></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Merchant information</h2>
+            <p>This information will appear on the final proposal.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span>Business name <em>*</em></span><input id="businessName" placeholder="e.g. The Golden Spoon"></label>
+          <label class="field"><span>Owner / contact name</span><input id="contactName" placeholder="e.g. Maria Garcia"></label>
+          <label class="field"><span>City / location</span><input id="location" placeholder="e.g. Troy, MI"></label>
+          <label class="field"><span>Proposal date</span><input id="proposalDate" type="date"></label>
+          <label class="field"><span>Your name (agent) <em>*</em></span><input id="agentName" placeholder="Your name"></label>
+          <label class="field"><span>Agent email</span><input id="agentEmail" type="email" placeholder="agent@email.com"></label>
+          <label class="field"><span>Agent phone</span><input id="agentPhone" placeholder="(555) 555-5555"></label>
+          <label class="field"><span>Special notes</span><input id="notes" placeholder="Any specific requirements..."></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Industry</h2>
+            <p>Select the business type that best describes this merchant.</p>
+          </div>
+        </div>
+        <div class="industry-grid" id="industryGrid"></div>
+      </section>
+
+      <div class="question-grid">
+        <section class="question">
+          <h3>Store size</h3><p>Approximate square footage.</p>
+          <div class="choice-row" data-group="size">
+            <button data-value="Small">Small (&lt;5k)</button>
+            <button data-value="Medium">Medium (5–15k)</button>
+            <button data-value="Large">Large (15k+)</button>
+          </div>
+        </section>
+
+        <section class="question">
+          <h3>Number of checkout lanes</h3><p>How many active checkout points?</p>
+          <div class="choice-row" data-group="lanes">
+            <button data-value="1–2">1–2</button>
+            <button data-value="3–5">3–5</button>
+            <button data-value="6–10">6–10</button>
+            <button data-value="10+">10+</button>
+          </div>
+        </section>
+
+        <section class="question">
+          <h3>Do they accept EBT / SNAP?</h3><p>Current or requested support.</p>
+          <div class="choice-row" data-group="ebt">
+            <button data-value="Yes">Yes</button>
+            <button data-value="No">No</button>
+            <button data-value="Wants to add">Wants to add</button>
+          </div>
+        </section>
+
+        <section class="question">
+          <h3>Need loyalty / rewards?</h3><p>Customer retention needs.</p>
+          <div class="choice-row" data-group="loyalty">
+            <button data-value="Yes">Yes</button>
+            <button data-value="Already has one">Already has one</button>
+            <button data-value="No">No</button>
+          </div>
+        </section>
+
+        <section class="question full">
+          <h3>Store type</h3><p>Used for grocery, liquor, smoke, and specialty market recommendations.</p>
+          <div class="choice-row" data-group="storeType">
+            <button data-value="General grocery">General grocery</button>
+            <button data-value="Liquor store">Liquor store</button>
+            <button data-value="Smoke shop">Smoke shop</button>
+            <button data-value="Specialty market">Specialty market</button>
+            <button data-value="Other">Other</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="page-actions">
+        <span></span>
+        <button class="btn primary" id="toPricing">Continue to pricing →</button>
+      </div>
+    </section>
+
+    <section class="view" id="view2">
+      <div class="page-intro">
+        <div>
+          <div class="eyebrow">Step 2 of 3</div>
+          <h1>Build the pricing comparison</h1>
+          <p class="lead">Enter the merchant’s current statement information, select a pricing model, and enter the proposed PaySmart pricing.</p>
+        </div>
+        <div class="step-badge">
+          <strong>02</strong>
+          <div><span>Statement & pricing</span><small>Live calculations</small></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Current merchant statement</h2>
+            <p>Enter monthly totals. Current fees can be entered directly or calculated from the rate and per-item fee.</p>
+          </div>
+          <button class="btn secondary" id="calcFees">Calculate current fees</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Card type</th>
+                <th>Item count</th>
+                <th>Sales</th>
+                <th>Current rate</th>
+                <th>Per item</th>
+                <th>Current fees</th>
+              </tr>
+            </thead>
+            <tbody id="statementBody"></tbody>
+          </table>
+        </div>
+
+        <div class="fixed-fees exact-fees">
+          <div class="fee-box"><span>Current terminal fee</span><div class="money"><b>$</b><input id="currentTerminal" type="number" step=".01" placeholder="Leave blank if none"></div></div>
+          <div class="fee-box"><span>Current compliance fee</span><div class="money"><b>$</b><input id="currentCompliance" type="number" step=".01" placeholder="Leave blank if none"></div></div>
+          <div class="fee-box"><span>Current SaferPayments fee</span><div class="money"><b>$</b><input id="currentSaferPayments" type="number" step=".01" placeholder="e.g. 42.90"></div></div>
+          <div class="fee-box"><span>Current monthly fee</span><div class="money"><b>$</b><input id="currentMonthly" type="number" step=".01" placeholder="Leave blank if none"></div></div>
+          <div class="fee-box"><span>Current lease fee</span><div class="money"><b>$</b><input id="currentLease" type="number" step=".01" placeholder="Leave blank if none"></div></div>
+          <div class="fee-box"><span>Current express funding fee</span><div class="money"><b>$</b><input id="currentExpressFunding" type="number" step=".01" placeholder="Leave blank if none"></div></div>
+          <div class="fee-box total-box"><span>Current monthly total</span><strong id="currentTotal">$0.00</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Select pricing model</h2>
+            <p>Only the model selected here will appear on the final customer proposal.</p>
+          </div>
+        </div>
+
+        <div class="model-toggle">
+          <button class="active" data-model="interchange">Interchange Plus</button>
+          <button data-model="dual">Dual Pricing (Cash Discount)</button>
+        </div>
+
+        <div class="pricing-panel active" id="interchangePanel">
+          <div class="form-grid three">
+            <label class="field"><span>Credit markup — Mastercard, Visa, Discover & Amex</span><input id="basisPoints" type="number" placeholder="40"><small>40 basis points = 0.40%</small></label>
+            <label class="field"><span>Debit markup</span><input id="debitBasisPoints" type="number" placeholder="0"><small>The validation sheet uses 0 basis points.</small></label>
+            <label class="field"><span>Authorization fee per transaction</span><input id="authFee" type="number" step=".01" placeholder="0.05"></label>
+            <label class="field"><span>New terminal fee</span><input id="ipTerminal" type="number" step=".01" placeholder="2.99"></label>
+            <label class="field"><span>New compliance fee</span><input id="ipCompliance" type="number" step=".01" placeholder="19.95"></label>
+            <label class="field"><span>New SaferPayments fee</span><input id="ipSaferPayments" type="number" step=".01" placeholder="Leave blank if removed"></label>
+            <label class="field"><span>New monthly fee</span><input id="ipMonthly" type="number" step=".01" placeholder="52.00"></label>
+            <label class="field"><span>New lease fee</span><input id="ipLease" type="number" step=".01" placeholder="Leave blank if none"></label>
+            <label class="field"><span>New express funding fee</span><input id="ipExpressFunding" type="number" step=".01" placeholder="Leave blank if none"></label>
+          </div>
+          <div class="callout blue"><b>Interchange Plus comparison:</b> Credit rows use the proposed credit markup plus the authorization fee. Debit uses its own markup plus the same authorization fee. Current and proposed fixed fees are then added separately.</div>
+        </div>
+
+        <div class="pricing-panel" id="dualPanel">
+          <div class="form-grid three">
+            <label class="field"><span>Dual pricing rate</span>
+              <select id="dualRate">
+                <option value="" selected>Select rate...</option>
+                <option value="3">3.00%</option>
+                <option value="3.25">3.25%</option>
+                <option value="3.5">3.50%</option>
+                <option value="3.75">3.75%</option>
+                <option value="4">4.00%</option>
+              </select>
+            </label>
+            <label class="field"><span>New terminal fee</span><input id="dualTerminal" type="number" step=".01" placeholder="0.00"></label>
+            <label class="field"><span>New compliance fee</span><input id="dualCompliance" type="number" step=".01" placeholder="19.95"></label>
+            <label class="field"><span>New SaferPayments fee</span><input id="dualSaferPayments" type="number" step=".01" placeholder="Leave blank if removed"></label>
+            <label class="field"><span>New monthly fee</span><input id="dualMonthly" type="number" step=".01" placeholder="Leave blank if none"></label>
+            <label class="field"><span>New lease fee</span><input id="dualLease" type="number" step=".01" placeholder="Leave blank if none"></label>
+            <label class="field"><span>New express funding fee</span><input id="dualExpressFunding" type="number" step=".01" placeholder="Leave blank if none"></label>
+          </div>
+          <div class="callout green"><b>Projected merchant card-processing cost: $0.</b> Card-paying customers cover the processing charge. Terminal, compliance, and monthly fees are still included if entered above.</div>
+        </div>
+      </section>
+
+      <div class="page-actions">
+        <button class="btn secondary" data-back="1">← Back</button>
+        <button class="btn primary" id="generateProposal">Generate proposal ✦</button>
+      </div>
+    </section>
+
+    <section class="view" id="view3">
+      <div class="proposal-toolbar">
+        <button class="btn secondary" data-back="2">← Edit pricing</button>
+        <div>
+          <button class="btn secondary" id="saveProposal">Save draft</button>
+          <button class="btn primary" id="printProposal">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <article class="proposal-sheet">
+        <header class="proposal-header">
+          <div class="brand">
+            <div class="brand-mark">✓</div>
+            <div>
+              <div class="brand-name"><span>Pay</span><b>Smart</b></div>
+              <div class="brand-sub">Merchant Services Solutions</div>
+            </div>
+          </div>
+          <div class="proposal-meta">
+            <span>Prepared for</span>
+            <strong id="outBusiness">Merchant</strong>
+            <small id="outLocation"></small>
+            <small id="outDate"></small>
+          </div>
+        </header>
+
+        <div class="proposal-title">
+          <div>
+            <div class="eyebrow">Payment processing proposal</div>
+            <h2 id="outModel">Interchange Plus</h2>
+            <p id="outAgent"></p>
+          </div>
+          <div class="annual-hero">
+            <span>Estimated annual savings</span>
+            <strong id="outAnnualHero">$0.00</strong>
+          </div>
+        </div>
+
+        <section class="metrics">
+          <div class="metric"><span>Current processor cost</span><strong id="outCurrentMonthly">$0.00</strong></div>
+          <div class="metric"><span>Proposed processor cost</span><strong id="outProposedMonthly">$0.00</strong></div>
+          <div class="metric good"><span>Monthly savings</span><strong id="outMonthlySavings">$0.00</strong></div>
+          <div class="metric good"><span>Annual savings</span><strong id="outAnnualSavings">$0.00</strong></div>
+        </section>
+
+        <section class="proposal-section">
+          <div class="section-title"><span>01</span><h3>Statement comparison</h3></div>
+          <div class="table-wrap">
+            <table class="comparison-table">
+              <thead>
+                <tr>
+                  <th>Card type</th>
+                  <th>Transactions</th>
+                  <th>Sales</th>
+                  <th>Current fees</th>
+                  <th>Proposed fees</th>
+                  <th>Savings</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th>Total</th>
+                  <th id="sumItems">0</th>
+                  <th id="sumSales">$0.00</th>
+                  <th id="sumCurrent">$0.00</th>
+                  <th id="sumProposed">$0.00</th>
+                  <th id="sumSavings">$0.00</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <div class="proposal-grid">
+          <section class="proposal-section">
+            <div class="section-title"><span>02</span><h3>Pricing details</h3></div>
+            <div class="details-list" id="pricingDetails"></div>
+          </section>
+
+          <section class="proposal-section recommendation">
+            <div class="label">RECOMMENDED SYSTEM</div>
+            <h3 id="systemName">Clover Duo</h3>
+            <p id="systemReason"></p>
+            <div class="tags" id="systemTags"></div>
+          </section>
+        </div>
+
+        <section class="proposal-section">
+          <div class="section-title"><span>03</span><h3>Why this system fits</h3></div>
+          <p class="explanation" id="systemExplanation"></p>
+          <div class="notes hidden" id="notesBox"></div>
+        </section>
+
+        <div class="disclaimer">Estimates are based on information entered and are for comparison purposes only. Final pricing, equipment, compliance requirements, and eligibility are subject to underwriting, processor approval, network rules, and the merchant agreement.</div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const industries = [
+      ["🍽️","Full-service restaurant","full-service restaurant"],
+      ["🍔","Quick service / fast food","quick service / fast food"],
+      ["🍺","Bar / nightclub","bar / nightclub"],
+      ["☕","Café / coffee shop","cafe / coffee shop"],
+      ["🛍️","Retail store","retail store"],
+      ["💇","Salon / spa","salon / spa"],
+      ["🛒","Grocery / market","grocery / market"],
+      ["🚘","Automotive","automotive"],
+      ["🏥","Medical / healthcare","medical / healthcare"],
+      ["💻","E-commerce / online","e-commerce / online"],
+      ["📦","Drop-off / pickup","drop-off / pickup"]
+    ];
+
+    const cardTypes = [
+      {key:"mastercard",name:"Mastercard Credit",base:1.75},
+      {key:"visa",name:"Visa Credit",base:1.70},
+      {key:"discover",name:"Discover",base:1.80},
+      {key:"amex",name:"Amex Credit",base:2.30},
+      {key:"debit",name:"Debit",base:.80}
+    ];
+
+    const state = {
+      step:1,
+      model:"interchange",
+      profile:{industry:"",size:"",lanes:"",ebt:"",loyalty:"",storeType:""}
+    };
+
+    const $ = id => document.getElementById(id);
+    const num = v => Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0;
+    const money = v => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(num(v));
+
+    function showToast(message){
+      const t=$("toast");
+      t.textContent=message;
+      t.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer=setTimeout(()=>t.classList.remove("show"),2200);
+    }
+
+    function buildIndustries(){
+      $("industryGrid").innerHTML=industries.map(([icon,label,value])=>`
+        <button class="industry" data-value="${value}">
+          <span class="icon">${icon}</span>
+          <span><b>${label}</b><small>Choose this industry</small></span>
+        </button>
+      `).join("");
+
+      $("industryGrid").addEventListener("click",e=>{
+        const btn=e.target.closest("button");
+        if(!btn)return;
+        document.querySelectorAll(".industry").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        state.profile.industry=btn.dataset.value;
+      });
+    }
+
+    function buildStatement(){
+      $("statementBody").innerHTML=cardTypes.map(card=>`
+        <tr data-card="${card.key}">
+          <td>${card.name}</td>
+          <td><input class="count" type="number" min="0" step="1"></td>
+          <td><input class="sales" type="number" min="0" step=".01"></td>
+          <td><input class="rate" type="number" min="0" step=".01"></td>
+          <td><input class="perItem" type="number" min="0" step=".01"></td>
+          <td><input class="fees" type="number" min="0" step=".01"></td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll("#statementBody input,#currentTerminal,#currentCompliance,#currentSaferPayments,#currentMonthly,#currentLease,#currentExpressFunding")
+        .forEach(el=>el.addEventListener("input",updateCurrentTotal));
+    }
+
+    function bindChoiceGroups(){
+      document.querySelectorAll("[data-group]").forEach(group=>{
+        group.addEventListener("click",e=>{
+          const btn=e.target.closest("button");
+          if(!btn)return;
+          group.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+          btn.classList.add("active");
+          state.profile[group.dataset.group]=btn.dataset.value;
+        });
+      });
+    }
+
+    function setStep(step){
+      state.step=step;
+      document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+      $("view"+step).classList.add("active");
+
+      document.querySelectorAll("[data-progress]").forEach(el=>{
+        const n=Number(el.dataset.progress);
+        el.classList.toggle("active",n===step);
+        el.classList.toggle("complete",n<step);
+        el.querySelector(".dot").textContent=n<step?"✓":n;
+      });
+
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function getStatement(){
+      return cardTypes.map(card=>{
+        const row=document.querySelector(`[data-card="${card.key}"]`);
+        return {
+          ...card,
+          count:num(row.querySelector(".count").value),
+          sales:num(row.querySelector(".sales").value),
+          rate:num(row.querySelector(".rate").value),
+          perItem:num(row.querySelector(".perItem").value),
+          fees:num(row.querySelector(".fees").value)
+        };
+      });
+    }
+
+    function calculateCurrentFees(){
+      document.querySelectorAll("#statementBody tr").forEach(row=>{
+        const count=num(row.querySelector(".count").value);
+        const sales=num(row.querySelector(".sales").value);
+        const rate=num(row.querySelector(".rate").value);
+        const perItem=num(row.querySelector(".perItem").value);
+        row.querySelector(".fees").value=(sales*rate/100+count*perItem).toFixed(2);
+      });
+      updateCurrentTotal();
+      showToast("Current fees calculated");
+    }
+
+    function updateCurrentTotal(){
+      const cardFees=getStatement().reduce((sum,row)=>sum+row.fees,0);
+      const fixed=
+        num($("currentTerminal").value)+
+        num($("currentCompliance").value)+
+        num($("currentSaferPayments").value)+
+        num($("currentMonthly").value)+
+        num($("currentLease").value)+
+        num($("currentExpressFunding").value);
+      $("currentTotal").textContent=money(cardFees+fixed);
+    }
+
+    function estimateInterchange(row){
+      if(!row.sales)return row.base;
+      const effective=row.fees ? row.fees/row.sales*100 : row.rate;
+      const inferred=effective ? effective-.35 : row.base;
+      const floor=Math.max(.25,row.base-.35);
+      const ceiling=row.base+.45;
+      return Math.min(Math.max(inferred,floor),ceiling);
+    }
+
+    function computeProposal(){
+      const rows=getStatement();
+      const currentFixed=
+        num($("currentTerminal").value)+
+        num($("currentCompliance").value)+
+        num($("currentSaferPayments").value)+
+        num($("currentMonthly").value)+
+        num($("currentLease").value)+
+        num($("currentExpressFunding").value);
+      const currentCard=rows.reduce((sum,row)=>sum+row.fees,0);
+
+      let proposedCard=0;
+      let proposedFixed=0;
+      let resultRows=[];
+
+      if(state.model==="interchange"){
+        const creditMarkupPercent=num($("basisPoints").value)/100;
+        const debitMarkupPercent=num($("debitBasisPoints").value)/100;
+        const auth=num($("authFee").value);
+
+        proposedFixed=
+          num($("ipTerminal").value)+
+          num($("ipCompliance").value)+
+          num($("ipSaferPayments").value)+
+          num($("ipMonthly").value)+
+          num($("ipLease").value)+
+          num($("ipExpressFunding").value);
+
+        resultRows=rows.map(row=>{
+          const markupPercent=row.key==="debit" ? debitMarkupPercent : creditMarkupPercent;
+          const proposed=row.sales*(markupPercent/100)+row.count*auth;
+          proposedCard+=proposed;
+          return {...row,proposed,savings:row.fees-proposed};
+        });
+      }else{
+        proposedFixed=
+          num($("dualTerminal").value)+
+          num($("dualCompliance").value)+
+          num($("dualSaferPayments").value)+
+          num($("dualMonthly").value)+
+          num($("dualLease").value)+
+          num($("dualExpressFunding").value);
+        resultRows=rows.map(row=>({...row,proposed:0,savings:row.fees}));
+      }
+
+      const current=currentCard+currentFixed;
+      const proposed=proposedCard+proposedFixed;
+      const monthly=current-proposed;
+
+      return {
+        rows:resultRows,
+        currentCard,
+        currentFixed,
+        current,
+        proposedCard,
+        proposedFixed,
+        proposed,
+        monthly,
+        annual:monthly*12,
+        items:rows.reduce((s,r)=>s+r.count,0),
+        sales:rows.reduce((s,r)=>s+r.sales,0)
+      };
+    }
+
+    function recommendSystem(){
+      const p=state.profile;
+      let system="Clover Duo";
+      let reason="A versatile countertop setup with a customer-facing display that works well for many small and midsize merchants.";
+      let tags=["Countertop","Customer display","Flexible"];
+
+      if(p.industry==="grocery / market"){
+        if(["Liquor store","Smoke shop"].includes(p.storeType)||["Yes","Wants to add"].includes(p.ebt)){
+          system="NRS Pay";
+          reason="NRS Pay is a strong fit for convenience, grocery, liquor, and smoke-store environments that need fast checkout, inventory tools, and specialized retail workflows.";
+          tags=["Grocery","Liquor & smoke","EBT support","Inventory"];
+        }else if(["6–10","10+"].includes(p.lanes)||p.size==="Large"){
+          system="pcAmerica";
+          reason="pcAmerica is well suited for larger grocery and retail operations that need multiple lanes, stronger register controls, and room to scale.";
+          tags=["Multi-lane","Retail","Grocery","Multi-location"];
+        }else{
+          system="Korona";
+          reason="Korona is a strong cloud-based choice for inventory-driven markets and specialty retailers that want detailed product controls without a complicated setup.";
+          tags=["Cloud-based","Inventory","Retail","Scalable"];
+        }
+      }else if(p.industry==="full-service restaurant"){
+        system="SkyTab";
+        reason="SkyTab is designed for full-service restaurants that benefit from tableside ordering, restaurant workflows, and online-ordering capabilities.";
+        tags=["Tableside","Restaurant","Online ordering","Full service"];
+      }else if(p.industry==="quick service / fast food"){
+        if(["3–5","6–10","10+"].includes(p.lanes)){
+          system="Clover Kiosk";
+          reason="Clover Kiosk can reduce lines and labor pressure by giving quick-service customers a self-ordering option.";
+          tags=["Self-service","QSR","High volume","Reduced lines"];
+        }else{
+          system="HotSauce";
+          reason="HotSauce fits quick-service, pizza, delivery, and fast-paced food operations that need an industry-focused ordering workflow.";
+          tags=["Quick service","Pizza","Delivery","Fast bar"];
+        }
+      }else if(p.industry==="bar / nightclub"){
+        system="Union";
+        reason="Union is tailored for bars, restaurants, and hospitality businesses where speed, tabs, and a smooth guest experience matter.";
+        tags=["Bars","Nightlife","Hospitality","Fast tabs"];
+      }else if(p.industry==="cafe / coffee shop"){
+        system=["3–5","6–10","10+"].includes(p.lanes)?"Clover Kiosk":"Clover Mini";
+        reason=system==="Clover Kiosk"
+          ?"Clover Kiosk is useful for a busier café that wants to shorten lines and let customers place orders themselves."
+          :"Clover Mini provides a compact countertop checkout for cafés with limited space and straightforward ordering needs.";
+        tags=system==="Clover Kiosk"
+          ?["Self-service","Café","Fast ordering","High traffic"]
+          :["Compact","Countertop","Café","Small footprint"];
+      }else if(p.industry==="retail store"){
+        if(p.size==="Large"||["6–10","10+"].includes(p.lanes)){
+          system="pcAmerica";
+          reason="pcAmerica is suited for larger retail stores that need multiple lanes, stronger register controls, and multi-location capability.";
+          tags=["Retail","Multi-lane","Multi-location","Register control"];
+        }else if(p.loyalty==="Yes"){
+          system="Korona";
+          reason="Korona is a good fit for inventory-focused retail and can support a more structured customer and product-management strategy.";
+          tags=["Retail","Inventory","Cloud","Customer loyalty"];
+        }else if(p.size==="Small"&&p.lanes==="1–2"){
+          system="Clover Solo";
+          reason="Clover Solo gives a smaller merchant a clean, streamlined countertop checkout without unnecessary complexity.";
+          tags=["Streamlined","Countertop","Daily operations","Small business"];
+        }else{
+          system="Exatouch";
+          reason="Exatouch offers a flexible setup for retail and service merchants that need reliable checkout and room for operational customization.";
+          tags=["Retail","Service business","Flexible","Easy checkout"];
+        }
+      }else if(["salon / spa","medical / healthcare","automotive"].includes(p.industry)){
+        system="Exatouch";
+        reason="Exatouch is a flexible option for appointment- and service-based merchants that need straightforward payments with adaptable business controls.";
+        tags=["Service business","Flexible","Countertop","Custom workflow"];
+      }else if(p.industry==="e-commerce / online"){
+        system="Square";
+        reason="Square is a simple fit for an online or small-business merchant that values easy payment acceptance and a familiar, streamlined setup.";
+        tags=["Online","Simple payments","Small business","Easy setup"];
+      }else if(p.industry==="drop-off / pickup"){
+        system="Dejavoo";
+        reason="Dejavoo offers flexible countertop and tablet-based configurations that work well for drop-off and pickup businesses.";
+        tags=["Countertop","Tablet-based","Flexible","Pickup workflow"];
+      }
+
+      return {system,reason,tags};
+    }
+
+    function populateProposal(){
+      const result=computeProposal();
+      const rec=recommendSystem();
+      const isIP=state.model==="interchange";
+
+      $("outBusiness").textContent=$("businessName").value||"Merchant";
+      $("outLocation").textContent=$("location").value||"";
+      $("outDate").textContent=$("proposalDate").value
+        ?new Date($("proposalDate").value+"T12:00:00").toLocaleDateString()
+        :new Date().toLocaleDateString();
+
+      $("outModel").textContent=isIP?"Interchange Plus":"Dual Pricing (Cash Discount)";
+      $("outAgent").textContent=`Prepared by ${$("agentName").value||"PaySmart"}${$("agentEmail").value?" • "+$("agentEmail").value:""}${$("agentPhone").value?" • "+$("agentPhone").value:""}`;
+
+      $("outAnnualHero").textContent=money(result.annual);
+      $("outCurrentMonthly").textContent=money(result.current);
+      $("outProposedMonthly").textContent=money(result.proposed);
+      $("outMonthlySavings").textContent=money(result.monthly);
+      $("outAnnualSavings").textContent=money(result.annual);
+
+      const cardRows=result.rows.map(row=>`
+        <tr>
+          <td>${row.name}</td>
+          <td>${row.count.toLocaleString()}</td>
+          <td>${money(row.sales)}</td>
+          <td>${money(row.fees)}</td>
+          <td>${money(row.proposed)}</td>
+          <td>${money(row.savings)}</td>
+        </tr>
+      `).join("");
+
+      const Row=isIP ? `
+        <tr>
+          <td> <br><small style="color:#7c8490;font-weight:400">Applied to non-debit sales</small></td>
+          <td>—</td>
+          <td>${money(result.Sales)}</td>
+          <td>${money(0)}</td>
+          <td>${money(result.Fee)}</td>
+          <td>${money(-result.Fee)}</td>
+        </tr>` : "";
+
+      $("comparisonBody").innerHTML=cardRows;
+
+      $("sumItems").textContent=result.items.toLocaleString();
+      $("sumSales").textContent=money(result.sales);
+      $("sumCurrent").textContent=money(result.currentCard);
+      $("sumProposed").textContent=money(result.proposedCard);
+      $("sumSavings").textContent=money(result.currentCard-result.proposedCard);
+
+      const details=isIP
+        ?[
+          ["Pricing model","Interchange Plus"],
+          ["Credit markup",`${num($("basisPoints").value)} bps (${(num($("basisPoints").value)/100).toFixed(2)}%)`],
+          ["Debit markup",`${num($("debitBasisPoints").value)} bps (${(num($("debitBasisPoints").value)/100).toFixed(2)}%)`],
+          ["Authorization fee",`${money($("authFee").value)} / transaction`],
+          ["Terminal fee",money($("ipTerminal").value)],
+          ["Compliance fee",money($("ipCompliance").value)],
+          ["SaferPayments fee",money($("ipSaferPayments").value)],
+          ["Monthly fee",money($("ipMonthly").value)],
+          ["Lease fee",money($("ipLease").value)],
+          ["Express funding fee",money($("ipExpressFunding").value)]
+        ]
+        :[
+          ["Pricing model","Dual Pricing"],
+          ["Card price adjustment",`${num($("dualRate").value).toFixed(2)}%`],
+          ["Merchant card-processing cost","$0.00 projected"],
+          ["Terminal fee",money($("dualTerminal").value)],
+          ["Compliance fee",money($("dualCompliance").value)],
+          ["SaferPayments fee",money($("dualSaferPayments").value)],
+          ["Monthly fee",money($("dualMonthly").value)],
+          ["Lease fee",money($("dualLease").value)],
+          ["Express funding fee",money($("dualExpressFunding").value)]
+        ];
+
+      $("pricingDetails").innerHTML=details.map(([label,value])=>`
+        <div class="details-row"><span>${label}</span><b>${value}</b></div>
+      `).join("");
+
+      $("systemName").textContent=rec.system;
+      $("systemReason").textContent=rec.reason;
+      $("systemTags").innerHTML=rec.tags.map(tag=>`<span>${tag}</span>`).join("");
+
+      $("systemExplanation").textContent=
+        `${rec.system} is recommended based on the merchant’s selected industry (${state.profile.industry||"not specified"}), `+
+        `${state.profile.lanes||"unspecified"} checkout lane setup, ${state.profile.size||"unspecified"} store size, `+
+        `and the operating needs entered in the questionnaire. Final equipment should be confirmed after reviewing workflow, integrations, inventory, online ordering, EBT, and hardware requirements.`;
+
+      const note=$("notes").value.trim();
+      $("notesBox").textContent=note?`Special notes: ${note}`:"";
+      $("notesBox").classList.toggle("hidden",!note);
+    }
+
+    function saveDraft(){
+      const values={};
+      document.querySelectorAll("input,select").forEach(el=>{
+        if(el.id)values[el.id]=el.value;
+      });
+
+      localStorage.setItem("paysmartProposalSingleFile",JSON.stringify({
+        values,
+        profile:state.profile,
+        model:state.model,
+        statement:getStatement()
+      }));
+
+      showToast("Draft saved in this browser");
+    }
+
+    function loadDraft(){
+      const raw=localStorage.getItem("paysmartProposalSingleFile");
+      if(!raw)return showToast("No saved draft found");
+
+      const data=JSON.parse(raw);
+
+      Object.entries(data.values||{}).forEach(([id,value])=>{
+        if($(id))$(id).value=value;
+      });
+
+      state.profile=data.profile||state.profile;
+      state.model=data.model||"interchange";
+
+      document.querySelectorAll(".industry").forEach(btn=>{
+        btn.classList.toggle("active",btn.dataset.value===state.profile.industry);
+      });
+
+      document.querySelectorAll("[data-group]").forEach(group=>{
+        group.querySelectorAll("button").forEach(btn=>{
+          btn.classList.toggle("active",btn.dataset.value===state.profile[group.dataset.group]);
+        });
+      });
+
+      (data.statement||[]).forEach(card=>{
+        const row=document.querySelector(`[data-card="${card.key}"]`);
+        if(!row)return;
+        row.querySelector(".count").value=card.count;
+        row.querySelector(".sales").value=card.sales;
+        row.querySelector(".rate").value=card.rate;
+        row.querySelector(".perItem").value=card.perItem;
+        row.querySelector(".fees").value=card.fees;
+      });
+
+      document.querySelectorAll("[data-model]").forEach(btn=>{
+        btn.classList.toggle("active",btn.dataset.model===state.model);
+      });
+
+      $("interchangePanel").classList.toggle("active",state.model==="interchange");
+      $("dualPanel").classList.toggle("active",state.model==="dual");
+
+      updateCurrentTotal();
+      showToast("Saved draft loaded");
+    }
+
+    function initialize(){
+      buildIndustries();
+      buildStatement();
+      bindChoiceGroups();
+      $("proposalDate").value=new Date().toISOString().slice(0,10);
+
+      $("toPricing").addEventListener("click",()=>{
+        if(!$("businessName").value.trim()||!$("agentName").value.trim()){
+          return showToast("Enter the business name and agent name");
+        }
+        if(!state.profile.industry){
+          return showToast("Select the merchant industry");
+        }
+        setStep(2);
+      });
+
+      document.querySelectorAll("[data-back]").forEach(btn=>{
+        btn.addEventListener("click",()=>setStep(Number(btn.dataset.back)));
+      });
+
+      $("calcFees").addEventListener("click",calculateCurrentFees);
+
+      document.querySelectorAll("[data-model]").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+          state.model=btn.dataset.model;
+          document.querySelectorAll("[data-model]").forEach(b=>b.classList.toggle("active",b===btn));
+          $("interchangePanel").classList.toggle("active",state.model==="interchange");
+          $("dualPanel").classList.toggle("active",state.model==="dual");
+        });
+      });
+
+      $("generateProposal").addEventListener("click",()=>{
+        populateProposal();
+        setStep(3);
+      });
+
+      $("saveBtn").addEventListener("click",saveDraft);
+      $("saveProposal").addEventListener("click",saveDraft);
+      $("loadBtn").addEventListener("click",loadDraft);
+      $("printProposal").addEventListener("click",()=>window.print());
+
+      $("resetBtn").addEventListener("click",()=>{
+        if(confirm("Clear this proposal and start over?")){
+          localStorage.removeItem("paysmartProposalSingleFile");
+          location.reload();
+        }
+      });
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
